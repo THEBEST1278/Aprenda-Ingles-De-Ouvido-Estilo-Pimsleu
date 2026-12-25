@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Cache-Control" content="no-cache">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Aprenda inglês de ouvido</title>
+  <meta name="description" content="Curso de inglês grátis, de ouvido: escute, lembre em voz alta, treine o ouvido para o acento e os sons difíceis, e revise com repetição espaçada.">
+  <link rel="stylesheet" href="app/style.css?v=2">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0a6b2e">
+  <link rel="icon" type="image/png" href="app/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="app/icons/apple-touch-icon.png">
+</head>
+<body>
+  <main>
+    <!-- First time -->
+    <section id="setup" class="view" hidden>
+      <header class="brand">
+        <h1>Aprenda inglês de ouvido</h1>
+        <p class="brand-he" lang="en">English by ear</p>
+        <p class="muted">Escute. Lembre em voz alta. Ouça o acento. Não precisa ler.</p>
+      </header>
+      <div class="card">
+        <div id="existing" hidden>
+          <h2>Quem está aprendendo?</h2>
+          <div id="profileList" class="stack-buttons"></div>
+          <p class="divider-label">ou adicione outra pessoa</p>
+        </div>
+        <label class="field">Seu nome
+          <input id="nameInput" type="text" autocomplete="given-name" maxlength="30">
+        </label>
+        <p>Nas conversas você é um dos dois: David ou Sarah. Escolha a voz com que quer responder. Você vai ouvir as duas de qualquer jeito.</p>
+        <fieldset class="field partner" hidden>
+          <legend>Com quem você vai falar mais?</legend>
+          <label class="check"><input type="radio" name="partner" value="male" checked> Com um homem</label>
+          <label class="check"><input type="radio" name="partner" value="female"> Com uma mulher</label>
+        </fieldset>
+        <p>Que voz diz as suas respostas?</p>
+        <div class="row">
+          <button class="big" data-gender="male">David (voz de homem)</button>
+          <button class="big" data-gender="female">Sarah (voz de mulher)</button>
+        </div>
+        <p class="muted small">Não precisa de senha. Seu nome é só para cumprimentar você; seu progresso é salvo sozinho.</p>
+        <details id="haveLink" class="small">
+          <summary>Já está aprendendo em outro aparelho?</summary>
+          <p>Escreva o nome que fica no fim do seu link pessoal (está em Mais › Sem internet e sincronizar › Seu link, por exemplo <i>dana-k3f9</i>), ou cole o link inteiro. Seu progresso vem junto.</p>
+          <div class="row">
+            <input id="linkName" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="200" placeholder="nome-do-seu-link" aria-label="O nome do seu link pessoal">
+            <button id="openLink">Abrir</button>
+          </div>
+        </details>
+      </div>
+    </section>
+    <section id="words" class="view" hidden>
+      <nav class="seg" role="tablist" aria-label="Palavras">
+        <button role="tab" data-pane="learn">Aprender</button>
+        <button role="tab" data-pane="roots">Famílias</button>
+        <button role="tab" data-pane="progress">Progresso</button>
+      </nav>
+      <div class="pane" data-pane="roots" role="tabpanel" hidden>
+        <p class="eyebrow">Palavras · famílias de palavras</p>
+        <h1 class="next-title">Famílias de palavras</h1>
+        <p class="small">O inglês monta palavras com peças: <span lang="en">help</span> é ajuda; <span lang="en">helpful</span>, cheio de ajuda, é prestativo; <span lang="en">helpless</span>, sem ajuda, é indefeso. E centenas de palavras em -ção são as mesmas em inglês com -tion: <span lang="en">information</span>, <span lang="en">education</span>. Aprenda a peça e você adivinha a palavra. Toque numa palavra para ouvir.</p>
+        <div id="rootList" class="root-list"></div>
+      </div>
+      <div class="pane" data-pane="learn" role="tabpanel">
+        <p class="eyebrow"><button id="whoName" class="link who" title="Trocar de pessoa" aria-label="Trocar de pessoa"></button> · sequência de <span id="statStreak">0</span> dias</p>
+        <h1 class="next-title" id="nextUp"></h1>
+        <div class="stats">
+          <div><b id="statDue">0</b><span>revisões</span></div>
+          <div><b id="statNew">0</b><span>novas</span></div>
+          <div><b id="statLearned">0</b><span>aprendidas</span></div>
+        </div>
+        <button id="start" class="primary start">▶&nbsp; Começar</button>
+        <div class="row split">
+          <button id="startReview">Só revisão</button>
+          <button id="startNew">Só palavras novas</button>
+        </div>
+        <p id="estimate" class="muted small center"></p>
+        <div id="today" class="card today">
+          <div class="today-head">
+            <h2 class="card-title">Hoje</h2>
+            <button id="openGuide" class="link" type="button">Como usar este app</button>
+          </div>
+          <ol id="todaySteps" class="today-steps"></ol>
+        </div>
+        <div id="ankiNudge" class="card anki-nudge">
+          <p class="small"><b>Revisão extra com o Anki.</b> Todo este curso também é um baralho do <a href="https://apps.ankiweb.net/" target="_blank" rel="noopener">Anki</a>, com o mesmo áudio: mais prática no celular ou no computador, junto com as lições daqui. <a href="https://github.com/THEBEST1278/aprenda-ingles-de-ouvido-estilo-pimsleur/releases/download/anki/Aprenda-ingles-de-ouvido.apkg">Baixar o baralho</a> <span class="muted">(20 MB)</span></p>
+          <button id="ankiNudgeHide" class="link" type="button" aria-label="Ocultar">✕</button>
+        </div>
+        <script>
+          (() => {
+            const k = 'ankiNudge:aprenda-ingles-de-ouvido-estilo-pimsleur', el = document.getElementById('ankiNudge');
+            try { if (localStorage.getItem(k)) el.hidden = true; } catch {}
+            document.getElementById('ankiNudgeHide').onclick = () => { el.hidden = true; try { localStorage.setItem(k, '1'); } catch {} };
+          })();
+        </script>
+        <button id="statusChip" class="chip" type="button"></button>
+        <p id="voiceInfo" class="muted small"></p>
+        <p id="offlineNudge" class="muted small center" hidden><span id="offlineNudgeText"></span> <button id="offlineNudgeBtn" class="link">Baixar para usar sem internet</button></p>
+
+        <h2 class="card-title section-title">Todas as palavras</h2>
+        <div id="wordsHome">
+          <div id="vocabPanel">
+            <input id="vocabSearch" type="search" placeholder="Buscar palavras" aria-label="Buscar palavras">
+            <div class="row tight">
+              <label class="check"><input id="vocabLearned" type="checkbox"> Só aprendidas</label>
+              <label class="check"><input id="vocabRom" type="checkbox"> Pronúncia</label>
+            </div>
+            <div id="vocabList"></div>
+          </div>
+        </div>
+      </div>
+      <div class="pane" data-pane="progress" role="tabpanel" hidden>
+        <div class="card">
+          <h2 class="card-title">Prática</h2>
+          <div id="activity" class="activity"></div>
+          <p id="totals" class="muted small"></p>
+        </div>
+        <div class="card">
+          <h2 class="card-title">Unidades</h2>
+          <p class="legend small"><i class="mastered"></i> dominadas <i class="known"></i> sabidas <i class="learning"></i> aprendendo · ✓ conversa feita</p>
+          <div id="units"></div>
+        </div>
+      </div>
+    </section>
+    <section id="talk" class="view" hidden>
+      <nav class="seg" role="tablist" aria-label="Lições por nível">
+        <button role="tab" data-pane="A1">A1 · Iniciante</button>
+        <button role="tab" data-pane="A2">A2 · Básico</button>
+      </nav>
+      <p class="eyebrow">Conversar · <span id="statTalk">0</span> lições feitas</p>
+      <h1 class="next-title" id="talkNext"></h1>
+      <p id="talkScene" class="muted"></p>
+      <button id="startTalk" class="primary start">▶&nbsp; Começar a lição</button>
+      <p id="talkEstimate" class="muted small center"></p>
+
+      <div class="pane" data-pane="A1" role="tabpanel"><div id="lessonListA1"></div></div>
+      <div class="pane" data-pane="A2" role="tabpanel" hidden><div id="lessonListA2"></div></div>
+    </section>
+    <section id="song" class="view" hidden>
+      <h1>Músicas</h1>
+      <p class="muted small">Aprenda uma música frase por frase: suas palavras-chave, cada frase montada desde o fim, depois "o que vem depois?" e por fim a música inteira falada. Depois, cante. São um canto escrito para este curso, duas canções infantis que toda criança de língua inglesa conhece, o hino <i>Amazing Grace</i> e o Salmo 23: todos livres para cantar.</p>
+      <label class="check"><input id="songRom" type="checkbox" checked> Mostrar pronúncia e significado</label>
+      <p id="songIntro" class="muted small" hidden>Ainda não há músicas.</p>
+      <div id="songList"></div>
+    </section>
+    <section id="letters" class="view" hidden>
+      <nav class="seg" role="tablist" aria-label="Sons">
+        <button role="tab" data-pane="learn">Aprender</button>
+        <button role="tab" data-pane="sounds">Cartões</button>
+        <button role="tab" data-pane="tones">Acento</button>
+        <button role="tab" data-pane="read">Ler</button>
+        <button role="tab" data-pane="progress">Progresso</button>
+      </nav>
+      <div class="pane" data-pane="learn" role="tabpanel">
+        <p class="eyebrow">Sons · os sons do inglês</p>
+        <h1 class="next-title" id="lettersNext"></h1>
+        <div class="stats">
+          <div><b id="statLettersDue">0</b><span>revisões</span></div>
+          <div><b id="statLettersNew">0</b><span>novos</span></div>
+          <div><b id="statLettersLearned">0</b><span>aprendidos</span></div>
+        </div>
+        <button id="startLetters" class="primary start">▶&nbsp; Começar</button>
+        <div class="row split">
+          <button id="startLettersReview">Só revisão</button>
+          <button id="startLettersNew">Só sons novos</button>
+        </div>
+        <p id="lettersEstimate" class="muted small center"></p>
+        <p class="muted small">O inglês usa as mesmas letras que o português, mas não se fala como se escreve, e tem sons que o português não tem. Esta aba ensina em ordem: primeiro as vogais longas e curtas (<span lang="en">sheep</span> e <span lang="en">ship</span>), depois as vogais que deslizam (<span lang="en">day</span>, <span lang="en">go</span>), as consoantes novas (o <span lang="en">th</span>, o <span lang="en">h</span>, o <span lang="en">r</span>), como as palavras começam e terminam, e as letras mudas. Cada som aparece grande enquanto você o ouve numa palavra-chave. Dois cartões por som: <i>Como se diz?</i> para ler, <i>Que letras fazem este som?</i> para escrever. Ligue o <b>Auto</b> para ouvir sem usar as mãos. <b>Acento</b> ensina a sílaba forte de cada palavra. <b>Ler</b> dá frases que você já sabe de ouvido, escritas, para ler em voz alta.</p>
+
+        <h2 class="card-title section-title">Todos os sons</h2>
+        <div id="lettersHome">
+          <div id="letterPanel">
+            <div id="letterList"></div>
+          </div>
+        </div>
+      </div>
+      <div class="pane" data-pane="sounds" role="tabpanel" hidden>
+        <p class="eyebrow">Sons · cartões rápidos</p>
+        <h1 class="next-title">Os sons</h1>
+        <button id="startSounds" class="primary start">▶&nbsp; Começar</button>
+        <p id="soundStats" class="muted small center"></p>
+        <p class="muted small">Aparece como se escreve um som. Diga como ele soa e toque no cartão para virar: você vê o som, ouve numa palavra-chave e em outra, e se avalia com <b>De novo</b> ou <b>Acertei</b>. Cada rodada traz alguns novos e mais dos que você errou. As letras do som se destacam em cada palavra e se iluminam quando são ditas: toque para ouvir de novo. Embaixo estão todos: toque numa linha para ouvir, ou em <b>Praticar</b> para revisar um grupo.</p>
+        <h2 class="card-title section-title">Todos os sons</h2>
+        <div id="soundList"></div>
+      </div>
+      <div class="pane" data-pane="tones" role="tabpanel" hidden>
+        <p class="eyebrow">Sons · o acento</p>
+        <h1 class="next-title">O acento</h1>
+        <p class="small">Toda palavra inglesa de duas sílabas ou mais tem uma sílaba <b>forte</b>: mais longa, mais alta e mais clara que as outras. O inglês não a marca com acento gráfico, então é preciso aprendê-la com cada palavra. As outras sílabas encolhem: <span lang="en">banana</span> é ba-NAE-na. O guia de pronúncia deste curso escreve a sílaba forte em maiúsculas: <span lang="en">water</span>, <i>WÓ-ter</i>. Aqui a sílaba forte aparece grossa e alta, e cada lugar tem uma cor:</p>
+        <ol class="small tone-key">
+          <li class="tc-1"><svg viewBox="0 0 24 16" aria-hidden="true"><path d="M2 3 L8 3 L13 13 L22 13"/></svg><b>A 1ª sílaba.</b> <span class="muted"><span lang="en">water</span> <i>WÓ-ter</i>, água; <span lang="en">family</span> <i>FAE-ma-li</i>, família.</span>
+          <li class="tc-2"><svg viewBox="0 0 24 16" aria-hidden="true"><path d="M2 13 L7 3 L16 3 L22 13"/></svg><b>A 2ª sílaba.</b> <span class="muted"><span lang="en">hotel</span> <i>hou-TÉL</i>; <span lang="en">tomorrow</span> <i>ta-MAA-rou</i>, amanhã.</span>
+          <li class="tc-3"><svg viewBox="0 0 24 16" aria-hidden="true"><path d="M2 13 L10 13 L16 3 L22 13"/></svg><b>A 3ª sílaba.</b> <span class="muted"><span lang="en">afternoon</span> <i>aef-ter-NUUN</i>, a tarde; <span lang="en">education</span> <i>é-dja-KEI-shan</i>.</span>
+          <li class="tc-4"><svg viewBox="0 0 24 16" aria-hidden="true"><path d="M2 13 L14 13 L22 3"/></svg><b>A 4ª sílaba.</b> <span class="muted"><span lang="en">misunderstand</span> <i>mi-san-der-STAEND</i>, entender mal.</span>
+        </ol>
+        <p class="small">O acento muda as vogais ao redor: fora da sílaba forte, quase toda vogal vira um som curto e fraco. Por isso ouça primeiro o acento, e o resto da palavra se encaixa. Imite as vozes e faça longa a sílaba forte.</p>
+        <button id="startReadTone" class="primary start" hidden>▶&nbsp; Praticar</button>
+        <p id="readToneStats" class="muted small center" hidden></p>
+        <h2 class="card-title section-title">A tabela do acento</h2>
+        <p class="muted small">Palavras de duas, três e quatro sílabas, com a forte em cada lugar. Toque numa palavra para ouvir e ver suas sílabas.</p>
+        <div id="toneChart" class="tone-chart"></div>
+        <div id="toneDetail" class="card tone-detail" hidden></div>
+        <h2 class="card-title section-title">Só muda o acento</h2>
+        <div id="toneSets"></div>
+        <h2 class="card-title section-title">Sons que mudam</h2>
+        <p class="muted small">O inglês nem sempre se fala como se escreve: as vogais sem força encolhem, o t entre vogais soa como o r de caro, as palavras se juntam, e há letras mudas. As gravações dizem como se diz de verdade: escute com atenção.</p>
+        <div id="toneChanges"></div>
+      </div>
+      <div class="pane" data-pane="read" role="tabpanel" hidden>
+        <p class="eyebrow">Sons · ler o que você já sabe dizer</p>
+        <h1 class="next-title" id="readNext"></h1>
+        <div class="stats">
+          <div><b id="statReadDue">0</b><span>revisões</span></div>
+          <div><b id="statReadNew">0</b><span>para ler</span></div>
+          <div><b id="statReadDone">0</b><span>lendo</span></div>
+        </div>
+        <button id="startRead" class="primary start">▶&nbsp; Começar</button>
+        <p id="readEstimate" class="muted small center"></p>
+        <p class="muted small">Você vê uma frase que já aprendeu de ouvido, escrita em inglês, sem o guia de pronúncia. Leia em voz alta e depois escolha o que significa: o app confere sua resposta, toca a frase e a ilumina palavra por palavra. Primeiro as frases mais curtas. O que você lê bem volta em alguns dias, depois em semanas; o que você erra volta amanhã.</p>
+      </div>
+      <div class="pane" data-pane="progress" role="tabpanel" hidden>
+        <div class="card">
+          <h2 class="card-title">Sons</h2>
+          <p id="letterTotals" class="muted small"></p>
+          <p class="legend small"><i class="mastered"></i> dominados <i class="known"></i> sabidos <i class="learning"></i> aprendendo</p>
+          <div id="letterUnits"></div>
+        </div>
+      </div>
+    </section>
+    <section id="ear" class="view" hidden>
+      <p class="eyebrow">Ouvir · o app confere cada resposta</p>
+      <h1>Treine o ouvido</h1>
+      <div class="card" hidden>
+        <h2 class="card-title">Para ele ou para ela?</h2>
+        <p class="small">Toca uma frase. É dita a um homem ou a uma mulher?</p>
+        <div id="earGenderStats" class="drill-stats"></div>
+        <button id="startEarGender" class="primary wide-btn">▶&nbsp; Começar · 15 perguntas</button>
+      </div>
+      <div class="card">
+        <h2 class="card-title">Ouça o acento</h2>
+        <p class="small">Toca uma palavra, numa das duas vozes, e você a vê escrita. Qual é a sílaba forte? Depois você vê suas sílabas, com a forte desenhada no alto, e a ouve de novo. Algumas palavras se escrevem igual e só mudam pelo acento: <span lang="en">a record</span>, um disco, e <span lang="en">to record</span>, gravar.</p>
+        <div id="earToneStats" class="drill-stats"></div>
+        <button id="startEarTone" class="primary wide-btn">▶&nbsp; Começar · 20 perguntas</button>
+      </div>
+      <div class="card">
+        <h2 class="card-title">Sons difíceis</h2>
+        <p class="small">Pares de palavras que mudam por um som que o ouvido brasileiro deixa escapar: o i longo ou curto (<span lang="en">sheep</span>, ovelha; <span lang="en">ship</span>, navio), h ou r (<span lang="en">head</span>, <span lang="en">red</span>), th ou t (<span lang="en">three</span>, <span lang="en">tree</span>), com ou sem i no fim (<span lang="en">dog</span>, <span lang="en">doggy</span>), e as vogais de <span lang="en">cat</span>, <span lang="en">cut</span> e <span lang="en">hot</span>. Qual você ouviu?</p>
+        <div id="earSoundStats" class="drill-stats"></div>
+        <button id="startEarSound" class="primary wide-btn">▶&nbsp; Começar · 20 perguntas</button>
+      </div>
+      <div class="card">
+        <h2 class="card-title">Frases novas</h2>
+        <p class="small">Frases que você nunca ouviu, feitas com palavras que já sabe. Escute e escolha o que significam. Elas não estão nas lições, então você tem que entender, não lembrar.</p>
+        <p id="sentenceStats" class="muted small"></p>
+        <button id="startSentences" class="primary wide-btn">▶&nbsp; Começar · 10 frases</button>
+      </div>
+    </section>
+    <section id="more" class="view" hidden>
+      <nav class="seg" role="tablist" aria-label="Mais">
+        <button role="tab" data-pane="settings">Ajustes</button>
+        <button role="tab" data-pane="sync">Sem internet e sincronizar</button>
+        <button role="tab" data-pane="help">Ajuda</button>
+      </nav>
+      <div class="pane" data-pane="settings" role="tabpanel">
+        <div class="card">
+          <h2 class="card-title">Ajustes</h2>
+          <label class="field">Minhas respostas com a voz de
+            <select id="setGender"><option value="male">David</option><option value="female">Sarah</option></select>
+          </label>
+          <label class="field" hidden>Falo com
+            <select id="setPartner"><option value="male">Um homem</option><option value="female">Uma mulher</option></select>
+          </label>
+          <label class="field">Voz em inglês para as palavras
+            <select id="setVoice">
+              <option value="male">Só David</option>
+              <option value="female">Só Sarah</option>
+              <option value="both">As duas: cada frase nas duas vozes</option>
+            </select>
+          </label>
+          <label class="check"><input id="setNative" type="checkbox"> Usar as gravações de um falante nativo quando houver <span id="nativeCount" class="muted small"></span></label>
+          <label class="field">Velocidade do inglês <output id="rateVal"></output>
+            <input id="setRate" type="range" min="0.5" max="1.2" step="0.05">
+          </label>
+          <label class="field">Pausa para pensar <output id="pauseVal"></output>
+            <input id="setPause" type="range" min="2" max="10" step="1">
+          </label>
+          <label class="check"><input id="setMic" type="checkbox"> Conferir minha resposta com o microfone<span id="micNote" class="muted small"></span></label>
+          <label class="check"><input id="setHands" type="checkbox"> Modo auto para palavras: marcar tudo como Bom e seguir</label>
+          <label class="check"><input id="setFollow" type="checkbox"> Acompanhar o texto: mostrar o inglês e a pronúncia enquanto são ditos, palavra por palavra</label>
+          <label class="check"><input id="setPeek" type="checkbox"> Mostrar a pronúncia durante as sessões</label>
+          <div class="row">
+            <button id="testVoice">Testar a voz</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="card-title">Perfil</h2>
+          <div class="row">
+            <button id="importBtn">Restaurar de um arquivo</button>
+            <input id="importFile" type="file" accept="application/json,.json" hidden>
+          </div>
+          <div class="row">
+            <button id="switchUser" class="ghost">Trocar de pessoa</button>
+            <button id="reset" class="ghost danger">Apagar o progresso</button>
+          </div>
+        </div>
+      </div>
+      <div class="pane" data-pane="sync" role="tabpanel" hidden>
+        <div class="card">
+          <h2 class="card-title">Este aparelho</h2>
+          <div class="row">
+            <button id="installBtn" class="primary" hidden>Instalar o app</button>
+            <button id="offlineBtn" hidden>Baixar para usar sem internet</button>
+          </div>
+          <p id="offlineStatus" class="muted small"></p>
+          <p id="installHint" class="muted small" hidden>Para instalar, abra o menu do navegador (⋮) e escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</p>
+        </div>
+        <div class="card">
+          <h2 class="card-title">Seu link</h2>
+          <p class="small">Abra seu link pessoal em qualquer aparelho para ser você ali. Seu progresso é sincronizado ao vivo entre todos, sem configurar nada.</p>
+          <p class="my-link"><a id="myLink" target="_blank" rel="noopener"></a></p>
+          <div class="row">
+            <button id="copyLink">Copiar</button>
+            <button id="qrLink">Ver QR code</button>
+            <button id="syncBtn">Sincronizar agora</button>
+          </div>
+          <div id="myQR" class="qr" hidden></div>
+          <p id="syncStatus" class="muted small"></p>
+        </div>
+        <details class="card">
+          <summary class="card-title">Arquivo de cópia</summary>
+          <p class="small">Seu progresso já está sincronizado. Um arquivo é uma cópia de reserva, ou um jeito de passar o progresso para outro nome.</p>
+          <div class="row">
+            <button id="exportBtn">Fazer cópia agora</button>
+          </div>
+          <div id="backupHelp" class="small" hidden>
+            <p><b><span id="backupFile"></span> foi salvo</b> nos seus Downloads.</p>
+          </div>
+        </details>
+      </div>
+      <div class="pane" data-pane="help" role="tabpanel" hidden>
+        <div class="card">
+          <h2 class="card-title">Como usar este app</h2>
+          <p class="small">Todo dia toque em <b>Começar</b> em Palavras (uns 15 minutos). Depois de cada unidade, faça a lição dela em <b>Conversar</b>. A partir da segunda semana, acrescente cinco minutos de <b>Sons</b>. Use <b>Ouvir</b> quando tiver uns minutos livres. O cartão <b>Hoje</b> em Palavras sempre diz o que vem depois.</p>
+          <button id="openGuide2" type="button">Ver o guia curto</button>
+        </div>
+        <div class="card">
+          <h2 class="card-title">Baralho do Anki</h2>
+          <p class="small">Quer revisar mais entre as lições? Todas as frases, falas das conversas, frases novas, famílias de palavras e sons deste curso também são um baralho do <a href="https://apps.ankiweb.net/" target="_blank" rel="noopener">Anki</a>, com um sub-baralho para cada unidade e as mesmas gravações. Cada frase tem dois cartões: do português para o inglês e do inglês para o português. Se você baixar um baralho mais novo, ao importar ele atualiza seus cartões e mantém seu progresso.</p>
+          <p class="small"><a href="https://github.com/THEBEST1278/aprenda-ingles-de-ouvido-estilo-pimsleur/releases/download/anki/Aprenda-ingles-de-ouvido.apkg">Baixar o baralho do Anki</a> (uns 20 MB)</p>
+        </div>
+        <div class="card">
+          <h2 class="card-title">Como funciona</h2>
+          <p class="small"><b>Palavras</b> são cartões de áudio com revisão espaçada. Cada frase tem dois cartões: <i>O que significa?</i> treina o ouvido, <i>Como se diz…?</i> treina a boca. Cada cartão volta pouco antes de você esquecer. Avalie com De novo, Bom ou Fácil; o <b>Auto</b> esconde os botões, marca tudo como Bom e segue. <b>Já sei</b> pula uma frase por uma semana. <b>Aprender</b> ao lado de uma unidade da lista começa por ela agora (e o Começar de cada dia continua com ela); <b>Repetir</b> passa de novo uma unidade terminada como prática, sem mudar quando as palavras voltam.</p>
+          <p class="small"><b>Sons</b> ensina os sons do inglês e como se escrevem. <b>Sons › Acento</b> ensina a sílaba forte, as palavras que só mudam por ela, e o que não se fala como se escreve. <b>Sons › Cartões</b> são cartões rápidos dos sons. <b>Sons › Ler</b> dá frases que você já sabe de ouvido, escritas, para ler em voz alta.</p>
+          <p class="small"><b>Ouvir</b> é prática que o app confere para você. <i>Ouça o acento</i> treina o ouvido para a sílaba forte. <i>Sons difíceis</i> toca uma de duas palavras que mudam por um só som: <span lang="en">sheep</span> ou <span lang="en">ship</span>, <span lang="en">head</span> ou <span lang="en">red</span>. <i>Frases novas</i> toca uma frase que você nunca ouviu, feita com palavras que sabe, e pergunta o que significa.</p>
+          <p class="small"><b>Palavras › Famílias</b> ensina famílias de palavras: <span lang="en">help</span>, <span lang="en">helpful</span>, <span lang="en">helpless</span>; e as palavras em -tion, que são as de -ção em português.</p>
+          <p class="small"><b>Músicas</b> ensina uma música frase por frase, de ouvido. As palavras-chave também entram em Palavras.</p>
+          <p class="small"><b>Conversar</b> é uma lição no estilo Pimsleur para cada unidade, de 20 a 30 minutos, sem botões:</p>
+          <ol class="small">
+            <li><b>A conversa</b> entre David e Sarah, em velocidade normal. Só escute.</li>
+            <li><b>Frase por frase, desde o fim.</b> Cada frase é explicada e montada do último pedaço para trás, para que o ritmo e o acento saiam bem.</li>
+            <li><b>Adiante-se.</b> Você deve dizer uma frase ou o significado antes de ouvir a resposta. Use a pausa.</li>
+            <li><b>Lembrança espaçada.</b> As frases voltam cada vez mais espaçadas durante a lição, e algumas da lição anterior voltam no começo da próxima.</li>
+            <li><b>A conversa de novo</b>, em velocidade normal. Repare quanto mais você entende.</li>
+          </ol>
+          <h3 class="card-title" style="margin-top:12px">Aprender inglês rápido</h3>
+          <ul class="small">
+            <li><b>Aprenda cada palavra com o seu acento.</b> É o que a escrita não diz, e decide como soam todas as vogais. Diga a sílaba forte longa e clara, e deixe as outras pequenas.</li>
+            <li><b>Não leia o inglês como português.</b> <span lang="en">Water</span> não se diz como se escreve: é <i>WÓ-ter</i>. As gravações dizem certo: imite as vozes, não a escrita.</li>
+            <li><b>Sempre em voz alta.</b> Sussurrar ou só pensar a resposta não treina a boca.</li>
+            <li><b>Termine as palavras.</b> O inglês termina em consoante: <span lang="en">cat</span>, <span lang="en">bad</span>, <span lang="en">worked</span>. Pare nela, sem pôr um i depois, ou a palavra muda.</li>
+            <li><b>Primeiro o ouvido.</b> Entender vem antes; por isso o cartão do significado vem antes do de falar. Faça <i>Ouça o acento</i> e <i>Sons difíceis</i> uns minutos por dia.</li>
+            <li><b>15 minutos por dia</b> valem mais que 2 horas no domingo. Cuide da sua sequência.</li>
+            <li><b>Use logo.</b> Diga as frases de hoje a alguém que fale inglês, a um amigo, ou a você mesmo no espelho.</li>
+          </ul>
+          <h3 class="card-title" style="margin-top:12px">As vozes</h3>
+          <p class="small">As vozes são vozes de computador da Microsoft em inglês americano, Andrew (aqui David) e Ava (Sarah). São claras e naturais, mas não são pessoas. As gravações de um falante nativo vão substituí-las frase por frase conforme chegarem: ligue <b>Usar as gravações de um falante nativo</b> em Ajustes. O narrador fala com a voz em português do seu aparelho.</p>
+          <p class="muted small">Teclas: <kbd>1</kbd> De novo · <kbd>2</kbd> Bom · <kbd>3</kbd> Fácil · <kbd>N</kbd> próxima · <kbd>K</kbd> já sei · <kbd>A</kbd> auto · <kbd>V</kbd> voz · <kbd>R</kbd> repetir · <kbd>Espaço</kbd> pausa · <kbd>Esc</kbd> terminar</p>
+        </div>
+        <p class="center small muted"><span id="appVersion"></span> · <button id="checkUpdate" class="link">Buscar atualizações</button> <span id="updateStatus"></span></p>
+      </div>
+    </section>
+    <section id="session" class="view" hidden>
+      <div class="session-bar">
+        <button id="stop" class="icon" aria-label="Terminar a sessão" title="Terminar a sessão (Esc)">✕</button>
+        <div class="progress" aria-hidden="true"><div id="bar"></div></div>
+        <button id="autoBtn" class="icon wide" title="Auto: marcar tudo como Bom e seguir (A)" aria-pressed="false">Auto</button>
+        <button id="voiceBtn" class="icon wide" title="Trocar de voz (V)">Voz</button>
+        <button id="pause" class="icon" aria-label="Pausa" title="Pausa (Espaço)">⏸</button>
+      </div>
+      <p id="unit" class="muted small center"></p>
+      <div class="stage">
+        <div id="orb" data-stage="listen" aria-live="polite">
+          <span class="icon" aria-hidden="true"></span>
+          <span id="orbLabel">Escute</span>
+        </div>
+        <div id="glyph" class="glyph" data-stage="listen" hidden>
+          <span id="glyphText" class="char" lang="en"></span>
+          <span id="glyphLabel" class="label">Escute</span>
+        </div>
+        <p id="prompt" class="prompt follow"></p>
+        <div id="lyric" class="lyric follow" hidden>
+          <p id="lyricTh" class="lyric-th" lang="en"></p>
+          <p id="lyricRom" class="lyric-rom"></p>
+        </div>
+        <p id="peek" class="peek"></p>
+        <p id="readText" class="read-text" lang="en" hidden></p>
+        <div id="reveal" class="reveal" hidden></div>
+        <p id="feedback" class="feedback" aria-live="polite"></p>
+        <div id="choices" class="choices" hidden></div>
+        <p class="links">
+          <button id="knowLink" class="link">Já sei</button>
+          <button id="replay" class="link">Repetir</button>
+          <button id="nextLink" class="link">Próxima ▸</button>
+        </p>
+        <p id="count" class="muted small center"></p>
+      </div>
+      <div id="grades" class="bottombar grades" hidden>
+        <button data-grade="again">De novo</button>
+        <button data-grade="good" class="primary">Bom</button>
+        <button data-grade="easy">Fácil</button>
+      </div>
+      <details id="sessionWordsBox" class="card">
+        <summary id="sessionWordsTitle">Lista de palavras</summary>
+        <div id="sessionWords"></div>
+      </details>
+    </section>
+  </main>
+  <div id="letterCard" class="sheet follow" hidden>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="cardName">
+      <button id="cardClose" class="icon sheet-close" aria-label="Fechar">✕</button>
+      <div class="card-glyph-wrap"><span id="cardGlyph" class="card-glyph" lang="en"></span></div>
+      <p id="cardName" class="card-name"></p>
+      <p id="cardDesc" class="muted"></p>
+      <p id="cardExample" class="card-example" hidden></p>
+      <div id="cardTones" class="card-tones" hidden></div>
+      <div class="row">
+        <button id="cardPrev" class="icon" aria-label="Som anterior">‹</button>
+        <button id="cardPlay" class="primary grow">▶&nbsp; Tocar</button>
+        <button id="cardNext" class="icon" aria-label="Próximo som">›</button>
+      </div>
+    </div>
+  </div>
+
+  <nav id="tabbar" class="tabbar" hidden>
+    <button data-tab="words"><span aria-hidden="true">≡</span>Palavras</button>
+    <button data-tab="talk"><span aria-hidden="true">❝</span>Conversar</button>
+    <button data-tab="ear"><span aria-hidden="true">∿</span>Ouvir</button>
+    <button data-tab="song"><span aria-hidden="true">♪</span>Músicas</button>
+    <button data-tab="letters"><span aria-hidden="true" class="tab-tone">th</span>Sons</button>
+    <button data-tab="more"><span aria-hidden="true">⋯</span>Mais</button>
+  </nav>
+  <div id="guide" class="sheet" hidden>
+    <div class="sheet-card guide-card" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+      <button id="guideClose" class="icon sheet-close" aria-label="Fechar">✕</button>
+      <p class="eyebrow">Como usar este app</p>
+      <h2 id="guideTitle">Quinze minutos por dia, em voz alta</h2>
+      <ol class="guide-steps">
+        <li><b>Todo dia: Palavras.</b> Toque em <b>Começar</b>. Você ouve uma frase, diz em voz alta e avalia como foi. Cada frase volta pouco antes de você esquecer. Uns 15 minutos.</li>
+        <li><b>Depois de cada unidade: Conversar.</b> Quando você aprende as palavras de uma unidade, a lição dela as coloca numa conversa de verdade. De 20 a 30 minutos, sem botões: boa para caminhar ou dirigir.</li>
+        <li><b>A partir da segunda semana: Sons.</b> Cinco minutos por dia da aba <b>Sons</b>, e de <b>Ouvir › Ouça o acento</b> e <b>Sons difíceis</b>, para o seu ouvido pegar a sílaba forte e os sons que o português não tem.</li>
+        <li><b>Quando tiver uns minutos livres: Ouvir.</b> Prática rápida que o app confere para você.</li>
+      </ol>
+      <p class="small">É tudo de que você precisa. Famílias, Progresso e Ajustes estão ali quando bater a curiosidade. O cartão <b>Hoje</b> em Palavras sempre diz o que fazer.</p>
+      <p class="small muted">Diga tudo em voz alta, mesmo na dúvida. É errando que se aprende.</p>
+      <button id="guideDone" class="primary wide-btn">Entendi</button>
+    </div>
+  </div>
+
+  <div id="wordCard" class="word-card" role="dialog" aria-label="Sobre esta palavra" hidden>
+    <button id="wordCardClose" class="icon wc-close" aria-label="Fechar">✕</button>
+    <div id="wordCardBody"></div>
+  </div>
+
+  <script src="app/pron.js?v=2"></script>
+  <script src="app/lang.js?v=2"></script>
+  <script src="app/course.js?v=2"></script>
+  <script src="app/dialogues.js?v=2"></script>
+  <script src="app/songs.js?v=2"></script>
+  <script src="app/letters.js?v=2"></script>
+  <script src="app/audio-manifest.js?v=2"></script>
+  <script src="app/audio-timing.js?v=2"></script>
+  <script src="app/audio-fixed.js?v=2"></script>
+  <script src="app/native-audio.js?v=2"></script>
+  <script src="app/etymology.js?v=2"></script>
+  <script src="app/lexicon.js?v=2"></script>
+  <script src="app/tones.js?v=2"></script>
+  <script src="app/drills.js?v=2"></script>
+  <script src="app/app.js?v=2"></script>
+</body>
+</html>
